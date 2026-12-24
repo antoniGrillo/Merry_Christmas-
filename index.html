@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Joyeux Noël !</title>
+<meta name="color-scheme" content="only light">
 <meta name="claude:search" content="Une surprise de Noël sur mobile : on découvre un cadeau, on choisit un parc d’attraction et une date, puis on partage le choix. Cartes claires et bouton rouge festif.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eaeaea;--card:#f8f8f8;--ink:#0e1428;--muted:#77777f;--red:#c54d45;--line:#e2e2e4;--off:#ececee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121319;--card:#1d1f27;--ink:#f4f4f6;--muted:#a5a6b0;--line:#343641;--off:#282a33;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121319;--card:#1d1f27;--ink:#f4f4f6;--muted:#a5a6b0;--line:#343641;--off:#282a33;color-scheme:dark}
+:root,:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:radial-gradient(circle at 12% 18%,#f6c76b40 0,transparent 24%),radial-gradient(circle at 90% 72%,#f6c76b30 0,transparent 28%),linear-gradient(165deg,#3b0a14,#7a1822 55%,#24060d) fixed #3b0a14;color:var(--ink);font-family:Inter,system-ui,sans-serif}
@@ -44,6 +44,7 @@ dialog::backdrop{background:#0008}
 textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--off);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:12px;resize:none;margin:14px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid button{margin:0}
+#copy{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -79,12 +80,9 @@ textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--of
   <strong>Partager votre choix</strong>
   <textarea id="msg" readonly></textarea>
   <div class="grid">
-    <button class="opt" id="messenger">💬 Messenger</button>
     <a class="opt" id="wa" target="_blank" rel="noopener">🟢 WhatsApp</a>
     <a class="opt" id="sms" target="_blank">📱 SMS</a>
-    <a class="opt" id="mail" target="_blank">✉️ E-mail</a>
     <button class="opt" id="copy">📋 Copier</button>
-    <button class="opt" id="more">📤 Autres applis</button>
   </div>
   <p id="info" role="status"></p>
   <button class="back" id="close">Fermer</button>
@@ -104,12 +102,11 @@ $('f').onsubmit=e=>{
   if(date<$('date').min){$('err').textContent='Choisissez une date à partir d’aujourd’hui.';return}
   $('err').textContent='';$('info').textContent='';
   const nice=new Date(date+'T12:00').toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const text=`Bonjour, nous avons fait notre choix 🙂. Nous partirons à ${park} le ${nice}. Merci. Teresa, Sergio et Dalila`;
+  const text=`Bonjour,\nnous avons fait notre choix.\nNous partirons à ${park} le ${nice}.\nMerci.\nTeresa, Sergio et Dalila`;
   const q=encodeURIComponent(text);
   $('msg').value=text;
   $('wa').href='https://wa.me/?text='+q;
   $('sms').href='sms:?&body='+q;
-  $('mail').href='mailto:?subject='+encodeURIComponent('Notre choix')+'&body='+q;
   $('sheet').showModal();
 };
 async function copy(){
@@ -118,12 +115,6 @@ async function copy(){
 }
 const fail='Restez appuyé sur le message pour le copier.';
 $('copy').onclick=async()=>$('info').textContent=await copy()?'Message copié.':fail;
-async function share(fallback){
-  try{await navigator.share({text:$('msg').value})}
-  catch(e){if(e&&e.name==='AbortError')return;$('info').textContent=await copy()?fallback:fail}
-}
-$('more').onclick=()=>share('Message copié. Collez-le dans l’application de votre choix.');
-$('messenger').onclick=()=>share('Message copié. Ouvrez Messenger et collez-le dans la conversation.');
 $('close').onclick=()=>$('sheet').close();
 const c=$('snow'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.8,p:Math.random()*6}));
