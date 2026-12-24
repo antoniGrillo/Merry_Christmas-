@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Joyeux Noël !</title>
+<meta name="claude:search" content="Une surprise de Noël sur mobile : on découvre un cadeau, on choisit un parc d’attraction et une date, puis on partage le choix. Cartes claires et bouton rouge festif.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaeaea;--card:#f8f8f8;--ink:#0e1428;--muted:#77777f;--red:#c54d45;--line:#e2e2e4;--off:#ececee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121319;--card:#1d1f27;--ink:#f4f4f6;--muted:#a5a6b0;--line:#343641;--off:#282a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121319;--card:#1d1f27;--ink:#f4f4f6;--muted:#a5a6b0;--line:#343641;--off:#282a33;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 12% 18%,#f6c76b40 0,transparent 24%),radial-gradient(circle at 90% 72%,#f6c76b30 0,transparent 28%),linear-gradient(165deg,#3b0a14,#7a1822 55%,#24060d) fixed #3b0a14;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:420px;min-height:100%;margin:auto;padding:64px 20px 24px;display:flex;flex-direction:column;justify-content:center}
+section{background:var(--card);border-radius:28px;padding:24px 20px 20px;position:relative}
+section[hidden]{display:none}
+.art{font-size:104px;line-height:1;text-align:center;margin-top:-72px;filter:drop-shadow(0 14px 10px #0003)}
+.art small{font-size:56px}
+h1{font-size:40px;letter-spacing:-.03em;text-align:center;margin:28px 0 12px}
+h2{font-size:26px;letter-spacing:-.02em;text-align:center;margin:18px 0 20px}
+p{color:var(--muted);text-align:center;line-height:1.5}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 8px}
+input,select{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;padding:0 14px}
+input[readonly]{background:var(--off);color:var(--muted)}
+button,.opt{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font:600 17px Inter,system-ui,sans-serif;margin-top:24px;cursor:pointer}
+.opt{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--off);color:var(--ink);margin:0;font-size:15px;min-height:50px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.back{background:none;color:var(--muted);margin-top:4px;min-height:44px;font-size:15px}
+#err,#info{color:var(--red);font-size:14px;margin-top:10px}
+#err:empty,#info:empty{margin:0}
+section{padding:32px 24px 24px}
+h1,h2,p{text-align:left}
+h1{margin:24px 0 12px;line-height:1.1}
+h2{margin:0 0 32px;line-height:1.2}
+label{margin:24px 0 8px}
+label:first-of-type{margin-top:0}
+#s1 button,#f button{margin-top:32px}
+#s2 .back{margin-top:8px}
+dialog{border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);width:100%;max-width:420px;margin:auto auto 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+dialog::backdrop{background:#0008}
+textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--off);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:12px;resize:none;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{margin:0}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<section id="s1">
+  <div class="art" aria-hidden="true">🎅</div>
+  <h1>Joyeux Noël !</h1>
+  <p>Cliquez sur suivant pour découvrir un cadeau exclusif.</p>
+  <button id="next">Suivant</button>
+</section>
+
+<section id="s2" hidden>
+  <h2 tabindex="-1"><span aria-hidden="true">🎢</span> Votre cadeau</h2>
+  <form id="f" novalidate>
+    <label for="who">Cadeau destiné à</label>
+    <input id="who" value="Teresa, Sergio et Dalila" readonly>
+    <label for="park">Choix de ton parc d’attraction</label>
+    <select id="park">
+      <option value="">Choisir un parc</option>
+      <option>Asterix</option><option>Bellewaerde</option><option>Phantasialand</option><option>Walibi</option>
+    </select>
+    <label for="date">Choix de la date</label>
+    <input id="date" type="date">
+    <p id="err" role="alert"></p>
+    <button>Partager</button>
+  </form>
+  <button class="back" id="back">Retour</button>
+</section>
+</main>
+
+<dialog id="sheet" aria-label="Partager votre choix">
+  <strong>Partager votre choix</strong>
+  <textarea id="msg" readonly></textarea>
+  <div class="grid">
+    <button class="opt" id="messenger">💬 Messenger</button>
+    <a class="opt" id="wa" target="_blank" rel="noopener">🟢 WhatsApp</a>
+    <a class="opt" id="sms" target="_blank">📱 SMS</a>
+    <a class="opt" id="mail" target="_blank">✉️ E-mail</a>
+    <button class="opt" id="copy">📋 Copier</button>
+    <button class="opt" id="more">📤 Autres applis</button>
+  </div>
+  <p id="info" role="status"></p>
+  <button class="back" id="close">Fermer</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const show=n=>{$('s1').hidden=n!==1;$('s2').hidden=n!==2};
+$('next').onclick=()=>{show(2);document.querySelector('h2').focus()};
+$('back').onclick=()=>show(1);
+const d=new Date();
+$('date').min=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const park=$('park').value,date=$('date').value;
+  if(!park||!date){$('err').textContent=!park?'Choisissez un parc pour continuer.':'Choisissez une date pour continuer.';return}
+  if(date<$('date').min){$('err').textContent='Choisissez une date à partir d’aujourd’hui.';return}
+  $('err').textContent='';$('info').textContent='';
+  const nice=new Date(date+'T12:00').toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const text=`Bonjour, nous avons fait notre choix 🙂. Nous partirons à ${park} le ${nice}. Merci. Teresa, Sergio et Dalila`;
+  const q=encodeURIComponent(text);
+  $('msg').value=text;
+  $('wa').href='https://wa.me/?text='+q;
+  $('sms').href='sms:?&body='+q;
+  $('mail').href='mailto:?subject='+encodeURIComponent('Notre choix')+'&body='+q;
+  $('sheet').showModal();
+};
+async function copy(){
+  try{await navigator.clipboard.writeText($('msg').value);return true}
+  catch(e){$('msg').focus();$('msg').select();try{return document.execCommand('copy')}catch(x){return false}}
+}
+const fail='Restez appuyé sur le message pour le copier.';
+$('copy').onclick=async()=>$('info').textContent=await copy()?'Message copié.':fail;
+async function share(fallback){
+  try{await navigator.share({text:$('msg').value})}
+  catch(e){if(e&&e.name==='AbortError')return;$('info').textContent=await copy()?fallback:fail}
+}
+$('more').onclick=()=>share('Message copié. Collez-le dans l’application de votre choix.');
+$('messenger').onclick=()=>share('Message copié. Ouvrez Messenger et collez-le dans la conversation.');
+$('close').onclick=()=>$('sheet').close();
+const c=$('snow'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.8,p:Math.random()*6}));
+function size(){c.width=c.clientWidth;c.height=c.clientHeight}
+function snow(t){
+  g.clearRect(0,0,c.width,c.height);
+  for(const f of flakes){
+    if(!still){f.y+=f.r*.0004;if(f.y>1.02){f.y=-.02;f.x=Math.random()}}
+    g.fillStyle=`rgba(255,255,255,${.35+f.r/6})`;
+    g.beginPath();g.arc(f.x*c.width+Math.sin(t/1400+f.p)*12,f.y*c.height,f.r,0,7);g.fill();
+  }
+  if(!still)requestAnimationFrame(snow);
+}
+addEventListener('resize',()=>{size();if(still)snow(0)});size();snow(0);
+</script>
+</body>
+</html>
