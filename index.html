@@ -12,7 +12,9 @@
 :root,:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:radial-gradient(circle at 12% 18%,#f6c76b40 0,transparent 24%),radial-gradient(circle at 90% 72%,#f6c76b30 0,transparent 28%),linear-gradient(165deg,#3b0a14,#7a1822 55%,#24060d) fixed #3b0a14;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{background: radial-gradient(circle at 12% 18%, #f6c76b40 0, transparent 24%),
+            radial-gradient(circle at 90% 72%, #f6c76b30 0, transparent 28%),
+            linear-gradient(165deg, #06281c, #14553a 55%, #031a12) fixed #06281c;color:var(--ink);font-family:Inter,system-ui,sans-serif}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:420px;min-height:100%;margin:auto;padding:64px 20px 24px;display:flex;flex-direction:column;justify-content:center}
 section{background:var(--card);border-radius:28px;padding:24px 20px 20px;position:relative}
@@ -29,8 +31,8 @@ button,.opt{width:100%;min-height:56px;border:0;border-radius:16px;background:va
 .opt{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--off);color:var(--ink);margin:0;font-size:15px;min-height:50px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .back{background:none;color:var(--muted);margin-top:4px;min-height:44px;font-size:15px}
-#err,#info{color:var(--red);font-size:14px;margin-top:10px}
-#err:empty,#info:empty{margin:0}
+#err{color:var(--red);font-size:14px;margin-top:10px}
+#err:empty{margin:0}
 section{padding:32px 24px 24px}
 h1,h2,p{text-align:left}
 h1{margin:24px 0 12px;line-height:1.1}
@@ -44,7 +46,6 @@ dialog::backdrop{background:#0008}
 textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--off);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:12px;resize:none;margin:14px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid button{margin:0}
-#copy{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -52,17 +53,17 @@ textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--of
 <main>
 <section id="s1">
   <div class="art" aria-hidden="true">🎅</div>
-  <h1>Joyeux Noël !</h1>
-  <p>Cliquez sur suivant pour découvrir un cadeau exclusif.</p>
+  <h1 style="text-align: center;">Joyeux Noël !</h1>
+  <p style="text-align: center;">Cliquez sur suivant pour découvrir votre cadeau de Noël.</p>
   <button id="next">Suivant</button>
 </section>
 
 <section id="s2" hidden>
-  <h2 tabindex="-1"><span aria-hidden="true">🎢</span> Votre cadeau</h2>
+  <h2 tabindex="-1" style="display: none;"><span aria-hidden="true">🎢</span> Votre cadeau</h2>
   <form id="f" novalidate>
-    <label for="who">Cadeau destiné à</label>
+    <label for="who">Destinataires</label>
     <input id="who" value="Teresa, Sergio et Dalila" readonly>
-    <label for="park">Choix de ton parc d’attraction</label>
+    <label for="park">Choix de votre parc d’attraction</label>
     <select id="park">
       <option value="">Choisir un parc</option>
       <option>Asterix</option><option>Bellewaerde</option><option>Phantasialand</option><option>Walibi</option>
@@ -80,12 +81,10 @@ textarea{width:100%;height:128px;border:0;border-radius:14px;background:var(--of
   <strong>Partager votre choix</strong>
   <textarea id="msg" readonly></textarea>
   <div class="grid">
-    <a class="opt" id="wa" target="_blank" rel="noopener">🟢 WhatsApp</a>
-    <a class="opt" id="sms" target="_blank">📱 SMS</a>
-    <button class="opt" id="copy">📋 Copier</button>
+    <a class="opt" id="wa" target="_blank" rel="noopener" style="background-color: #248c4a; color: white; border-radius: 100px;">WhatsApp</a>
+    <a class="opt" id="sms" target="_blank" style="background-color: #2166bd; color: white; ; border-radius: 100px;">SMS</a>
   </div>
-  <p id="info" role="status"></p>
-  <button class="back" id="close">Fermer</button>
+  <button class="back" id="close" style="color: black;">Fermer</button>
 </dialog>
 
 <script>
@@ -100,21 +99,15 @@ $('f').onsubmit=e=>{
   const park=$('park').value,date=$('date').value;
   if(!park||!date){$('err').textContent=!park?'Choisissez un parc pour continuer.':'Choisissez une date pour continuer.';return}
   if(date<$('date').min){$('err').textContent='Choisissez une date à partir d’aujourd’hui.';return}
-  $('err').textContent='';$('info').textContent='';
+  $('err').textContent='';
   const nice=new Date(date+'T12:00').toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const text=`Bonjour,\nnous avons fait notre choix.\nNous partirons à ${park} le ${nice}.\nMerci.\nTeresa, Sergio et Dalila`;
+  const text=`Bonjour,\n\nNous avons fait notre choix.\n\nNous partirons à ${park} le ${nice}.\nMerci.\nTeresa, Sergio et Dalila`;
   const q=encodeURIComponent(text);
   $('msg').value=text;
   $('wa').href='https://wa.me/?text='+q;
   $('sms').href='sms:?&body='+q;
   $('sheet').showModal();
 };
-async function copy(){
-  try{await navigator.clipboard.writeText($('msg').value);return true}
-  catch(e){$('msg').focus();$('msg').select();try{return document.execCommand('copy')}catch(x){return false}}
-}
-const fail='Restez appuyé sur le message pour le copier.';
-$('copy').onclick=async()=>$('info').textContent=await copy()?'Message copié.':fail;
 $('close').onclick=()=>$('sheet').close();
 const c=$('snow'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.8,p:Math.random()*6}));
